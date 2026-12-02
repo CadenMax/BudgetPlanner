@@ -26,6 +26,25 @@ const defaultSections = {
   savings: budgetDefs.savings.map((item) => ({ ...item, isFreeloader: false })),
 };
 
+const taxSituationOptions = [
+  { value: "onlyJob", label: "Only job - claim tax-free threshold" },
+  { value: "additionalJob", label: "Additional job - do not claim threshold" },
+  { value: "noJobClaims", label: "No job claims the threshold" },
+  { value: "allJobsClaim", label: "All jobs claim threshold (not recommended)" },
+];
+
+function profileForTaxSituation(profile, situation) {
+  const match = String(profile).match(/^(.*) - (tax-free threshold|no tax-free threshold)$/);
+  if (!match) return profile;
+
+  const claimsThreshold = situation === "onlyJob" || situation === "allJobsClaim";
+  return `${match[1]} - ${claimsThreshold ? "tax-free threshold" : "no tax-free threshold"}`;
+}
+
+function taxSituationForProfile(profile) {
+  return String(profile).includes("no tax-free threshold") ? "additionalJob" : "onlyJob";
+}
+
 async function apiRequest(path, options = {}) {
   let response;
   try {
@@ -55,6 +74,7 @@ export function useBudgetModel() {
   const [otherDeductions, setOtherDeductionsRaw] = useState(0);
   const [taxYear, setTaxYearRaw] = useState(defaultTaxYear);
   const [taxProfile, setTaxProfileRaw] = useState("Standard - tax-free threshold");
+  const [taxSituation, setTaxSituationRaw] = useState("onlyJob");
   const [leftoverDestination, setLeftoverDestinationRaw] = useState("None");
   const [freeloaderEnabled, setFreeloaderEnabledRaw] = useState(true);
   const [sections, setSectionsRaw] = useState(defaultSections);
@@ -77,6 +97,7 @@ export function useBudgetModel() {
     setOtherDeductionsRaw(0);
     setTaxYearRaw(defaultTaxYear);
     setTaxProfileRaw("Standard - tax-free threshold");
+    setTaxSituationRaw("onlyJob");
     setLeftoverDestinationRaw("None");
     setFreeloaderEnabledRaw(true);
     setSectionsRaw(defaultSections);
@@ -102,7 +123,16 @@ export function useBudgetModel() {
   const setSalarySacrifice = persist(setSalarySacrificeRaw);
   const setOtherDeductions = persist(setOtherDeductionsRaw);
   const setExtraIncome = setNonTaxableIncome;
-  const setTaxProfile = persist(setTaxProfileRaw);
+  const setTaxProfile = (nextProfile) => {
+    setTaxProfileRaw(nextProfile);
+    if (availableTaxProfiles.includes(nextProfile)) setTaxSituationRaw(taxSituationForProfile(nextProfile));
+  };
+  const setTaxSituation = (nextSituation) => {
+    const safeSituation = taxSituationOptions.some(({ value }) => value === nextSituation) ? nextSituation : "onlyJob";
+    const nextProfile = profileForTaxSituation(taxProfile, safeSituation);
+    setTaxSituationRaw(safeSituation);
+    setTaxProfileRaw(availableTaxProfiles.includes(nextProfile) ? nextProfile : taxProfile);
+  };
   const setLeftoverDestination = persist(setLeftoverDestinationRaw);
   const setFreeloaderEnabled = persist(setFreeloaderEnabledRaw);
 
@@ -112,6 +142,7 @@ export function useBudgetModel() {
     const nextProfile = nextProfiles.includes(taxProfile) ? taxProfile : nextProfiles[0] ?? "Standard - tax-free threshold";
     setTaxYearRaw(safeYear);
     setTaxProfileRaw(nextProfile);
+    setTaxSituationRaw(taxSituationForProfile(nextProfile));
   };
 
   const setSections = (next) => {
@@ -127,7 +158,9 @@ export function useBudgetModel() {
     setSalarySacrificeRaw(Number(budget.salarySacrifice) || 0);
     setOtherDeductionsRaw(Number(budget.otherDeductions) || 0);
     setTaxYearRaw(taxTables[budget.taxYear] ? budget.taxYear : defaultTaxYear);
-    setTaxProfileRaw(budget.taxProfile || "Standard - tax-free threshold");
+    const nextProfile = budget.taxProfile || "Standard - tax-free threshold";
+    setTaxProfileRaw(nextProfile);
+    setTaxSituationRaw(budget.taxSituation || taxSituationForProfile(nextProfile));
     setLeftoverDestinationRaw(budget.leftoverDestination || "None");
     setFreeloaderEnabledRaw(Boolean(budget.freeloaderEnabled ?? true));
     setSectionsRaw(budget.sections || defaultSections);
@@ -229,13 +262,13 @@ export function useBudgetModel() {
       apiRequest("/api/budget", { method: "PUT", body: JSON.stringify({ budget: {
         version: 1, hoursWorked, hourlyRate, nonTaxableIncome, extraIncome: nonTaxableIncome,
         studentLoanRepayment, salarySacrifice, otherDeductions,
-        taxYear, taxProfile: resolvedTaxProfile, leftoverDestination,
+        taxYear, taxProfile: resolvedTaxProfile, taxSituation, leftoverDestination,
         freeloaderEnabled, sections, captures,
       } }) })
         .catch((error) => setAuthError(error.message));
     }, 300);
     return () => clearTimeout(timer);
-  }, [user, budgetReady, isReviewing, hoursWorked, hourlyRate, nonTaxableIncome, studentLoanRepayment, salarySacrifice, otherDeductions, taxYear, resolvedTaxProfile, leftoverDestination, freeloaderEnabled, sections, captures]);
+  }, [user, budgetReady, isReviewing, hoursWorked, hourlyRate, nonTaxableIncome, studentLoanRepayment, salarySacrifice, otherDeductions, taxYear, resolvedTaxProfile, taxSituation, leftoverDestination, freeloaderEnabled, sections, captures]);
 
   const exportBudgetData = () => ({
     version: 1,
@@ -249,6 +282,7 @@ export function useBudgetModel() {
     otherDeductions,
     taxYear,
     taxProfile: resolvedTaxProfile,
+    taxSituation,
     leftoverDestination: normalizedLeftoverDestination,
     freeloaderEnabled,
     sections,
@@ -298,6 +332,7 @@ export function useBudgetModel() {
         otherDeductions,
         taxYear,
         taxProfile,
+        taxSituation,
         leftoverDestination,
         freeloaderEnabled,
         sections,
@@ -350,6 +385,7 @@ export function useBudgetModel() {
       freeloaderEnabled: Boolean(payload.freeloaderEnabled ?? freeloaderEnabled),
       taxYear: nextTaxYear,
       taxProfile: nextProfile,
+      taxSituation: payload.taxSituation || taxSituationForProfile(nextProfile),
       leftoverDestination: nextDestination,
       sections: nextSections,
     };
@@ -363,6 +399,7 @@ export function useBudgetModel() {
     setFreeloaderEnabledRaw(nextValues.freeloaderEnabled);
     setTaxYearRaw(nextValues.taxYear);
     setTaxProfileRaw(nextValues.taxProfile);
+    setTaxSituationRaw(nextValues.taxSituation);
     setLeftoverDestinationRaw(nextValues.leftoverDestination);
     setSectionsRaw(nextValues.sections);
     setCaptures(Array.isArray(payload.captures) ? payload.captures : []);
@@ -412,9 +449,11 @@ export function useBudgetModel() {
     () => lookupWithholding(taxableIncome, taxTables[taxYear]?.[resolvedTaxProfile] ?? taxTables[defaultTaxYear][resolvedTaxProfile] ?? []),
     [taxableIncome, taxYear, resolvedTaxProfile]
   );
+  const studentLoanIncludedInPayg = resolvedTaxProfile.startsWith("HELP -");
+  const manualStudentLoanRepayment = studentLoanIncludedInPayg ? 0 : studentLoanRepayment;
   const payrollDeductions = useMemo(
-    () => studentLoanRepayment + salarySacrifice + otherDeductions,
-    [studentLoanRepayment, salarySacrifice, otherDeductions]
+    () => manualStudentLoanRepayment + salarySacrifice + otherDeductions,
+    [manualStudentLoanRepayment, salarySacrifice, otherDeductions]
   );
   const netPay = useMemo(() => taxableIncome - payg - payrollDeductions + nonTaxableIncome, [taxableIncome, payg, payrollDeductions, nonTaxableIncome]);
 
@@ -536,6 +575,7 @@ export function useBudgetModel() {
     extraIncome: nonTaxableIncome,
     setExtraIncome,
     taxYear, setTaxYear,
+    taxSituation, setTaxSituation, taxSituationOptions,
     taxProfile: resolvedTaxProfile,
     taxProfiles: availableTaxProfiles,
     setTaxProfile,
@@ -552,7 +592,7 @@ export function useBudgetModel() {
     deleteCapture,
     isReviewing,
     exitReview,
-    taxableIncome, grossIncome, payg, payrollDeductions, netPay,
+    taxableIncome, grossIncome, payg, payrollDeductions, netPay, studentLoanIncludedInPayg,
     budgetSections,
     needsBudget, wantsBudget, savingsBudget,
     needsRemaining, wantsRemaining, savingsRemaining,

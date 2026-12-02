@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { MetricCard, Field, SectionTable, AccountSummary } from "../components/ui";
+import { MetricCard, Field, Select, SectionTable, AccountSummary } from "../components/ui";
 import { Camera } from "lucide-react";
 import { ArrowLeft } from "lucide-react";
 
@@ -67,7 +67,7 @@ export default function Dashboard({ model, onOpenHistory }) {
       {/* Inputs + income summary — side by side */}
       <div className="grid items-start gap-6 lg:grid-cols-[1.05fr_1fr]">
         {/* Inputs */}
-        <div className="glass rounded-2xl p-5 flex flex-col gap-4 fade-up">
+        <div className="glass rounded-2xl p-5 flex flex-col gap-4">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-xs font-semibold uppercase tracking-widest text-white/50">Income Inputs</h2>
             <span className="text-[10px] uppercase tracking-widest text-white/30">Per pay period</span>
@@ -79,13 +79,27 @@ export default function Dashboard({ model, onOpenHistory }) {
           </div>
           <div className="rounded-xl border border-white/10 bg-white/5 p-3">
             <div className="mb-3 text-xs font-semibold uppercase tracking-widest text-white/50">Paycheck deductions</div>
-            <div className="mb-3 text-xs leading-relaxed text-white/40">Amounts taken out before this pay reaches your bank account.</div>
+            <div className="mb-3 text-xs leading-relaxed text-white/40">
+              Amounts taken out before this pay reaches your bank account.
+              {model.studentLoanIncludedInPayg && " HELP withholding already includes the student loan amount."}
+            </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Field label="Student loan" labelClassName="sm:min-h-[2.25rem]" gapClassName="gap-0" value={model.studentLoanRepayment} onChange={model.setStudentLoanRepayment} />
               <Field label="Salary sacrifice" labelClassName="sm:min-h-[2.25rem]" gapClassName="gap-0" value={model.salarySacrifice} onChange={model.setSalarySacrifice} />
               <Field label="Other deductions" labelClassName="sm:min-h-[2.25rem]" gapClassName="gap-0" value={model.otherDeductions} onChange={model.setOtherDeductions} />
             </div>
           </div>
+          <Select
+            label="Employment tax situation"
+            value={model.taxSituation}
+            onChange={model.setTaxSituation}
+            options={model.taxSituationOptions}
+          />
+          {model.taxSituation === "allJobsClaim" && (
+            <div className="rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-xs leading-relaxed text-amber-200/70">
+              The tax-free threshold should usually be claimed from only one payer. Claiming it on every job can leave you under-withheld at tax time.
+            </div>
+          )}
           <div className="grid items-stretch gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-2">
               <span className="text-xs font-semibold uppercase tracking-widest text-white/50">Leftover destination</span>
@@ -162,16 +176,16 @@ export default function Dashboard({ model, onOpenHistory }) {
         </div>
 
         {/* Income summary grid */}
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           <h2 className="text-xs font-semibold uppercase tracking-widest text-white/50 fade-up">Income Summary</h2>
           <div className="grid grid-cols-2 gap-3">
-            <MetricCard label="Gross income" value={model.grossIncome} hint="Hours × rate + non-taxable" color="indigo" delay="fade-up-1" />
-            <MetricCard label="PAYG withheld" value={model.payg} hint={model.taxProfile} color="orange" delay="fade-up-2" />
-            <MetricCard label="Other deductions" value={model.payrollDeductions} hint="Student loan, salary sacrifice and other" color="rose" delay="fade-up-3" />
-            <MetricCard label="Net pay" value={model.netPay} hint="Take-home after PAYG and deductions" color="green" delay="fade-up-4" />
+            <MetricCard label="Gross income" value={model.grossIncome} hint="Hours × rate + non-taxable" color="indigo" delay="fade-up-1" className="p-8" />
+            <MetricCard label="PAYG withheld" value={model.payg} hint={model.taxProfile} color="orange" delay="fade-up-2" className="p-8" />
+            <MetricCard label="Other deductions" value={model.payrollDeductions} hint="Student loan, salary sacrifice and other" color="rose" delay="fade-up-3" className="p-8" />
+            <MetricCard label="Net pay" value={model.netPay} hint="Take-home after PAYG and deductions" color="green" delay="fade-up-4" className="p-8" />
           </div>
 
-          <div className="glass rounded-2xl p-3 fade-up fade-up-4">
+          <div className="glass rounded-2xl p-4 fade-up fade-up-4">
             <div className="mb-2 flex items-center justify-between gap-3">
               <div className="text-xs font-semibold uppercase tracking-widest text-white/50">Paycheck flow</div>
               <div className="mono text-xs text-emerald-300">{model.netPay > 0 ? `${((model.netPay / (model.grossIncome || 1)) * 100).toFixed(0)}% available` : "0% available"}</div>
@@ -189,7 +203,7 @@ export default function Dashboard({ model, onOpenHistory }) {
           </div>
 
           {/* 50/30/20 visual split */}
-          <div className="glass rounded-2xl p-3 fade-up fade-up-5">
+          <div className="glass rounded-2xl p-4 pb-5 fade-up fade-up-5">
             <div className="text-xs font-semibold uppercase tracking-widest text-white/50 mb-2">50 / 30 / 20 Split</div>
             <div className="flex rounded-lg overflow-hidden h-3 gap-0.5">
               <div className="bg-emerald-500 transition-all duration-700" style={{ width: "50%" }} title="Needs 50%" />

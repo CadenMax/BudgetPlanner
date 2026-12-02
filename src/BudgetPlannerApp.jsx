@@ -21,8 +21,8 @@ import {
 const tabs = [
   { key: "dashboard", label: "Dashboard",       icon: <LayoutDashboard size={18} /> },
   { key: "tax",       label: "Tax Calculator",  icon: <Calculator size={18} /> },
-  { key: "tables",    label: "Lookup Tables",   icon: <BookSearch size={18} /> },
   { key: "history",   label: "Budget History",  icon: <HistoryIcon size={18} /> },
+  { key: "tables",    label: "Lookup Tables",   icon: <BookSearch size={18} /> },
 ];
 
 export default function BudgetPlannerApp() {
@@ -70,7 +70,7 @@ export default function BudgetPlannerApp() {
           {/* Top row */}
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 mb-8">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight" style={{
+              <h1 className="brand-wordmark text-3xl md:text-4xl font-extrabold leading-tight pb-1" style={{
                 background: "linear-gradient(135deg, #f0f0f8 0%, #6ee7b7 50%, #818cf8 100%)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",

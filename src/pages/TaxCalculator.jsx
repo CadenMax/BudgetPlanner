@@ -7,23 +7,35 @@ export default function TaxCalculator({ model }) {
   const takeHomeRate = model.grossIncome > 0 ? (model.netPay / model.grossIncome) * 100 : 0;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
+    <div className="grid gap-6 lg:grid-cols-2 lg:items-stretch">
 
-      {/* Left — inputs + results */}
-      <div className="flex flex-col gap-5">
-        <div className="glass rounded-2xl p-6 flex flex-col gap-5 fade-up">
+      {/* Left — inputs */}
+      <div className="flex flex-col gap-5 lg:contents">
+        <div className="glass rounded-2xl p-6 flex flex-col gap-5 fade-up lg:col-start-1 lg:row-start-1 lg:row-span-3">
           <h2 className="text-xs font-semibold uppercase tracking-widest ">Your Details</h2>
           <Field label="Hours worked / period" value={model.hoursWorked} onChange={model.setHoursWorked} step="0.5" />
           <Field label="Hourly rate"  value={model.hourlyRate}  onChange={model.setHourlyRate} />
           <Field label="Non-taxable income" value={model.nonTaxableIncome} onChange={model.setNonTaxableIncome} />
           <div className="rounded-xl border border-white/10 bg-white/5 p-4">
             <div className="mb-3 text-xs font-semibold uppercase tracking-widest text-white/50">Paycheck deductions</div>
+            {model.studentLoanIncludedInPayg && <div className="mb-3 text-xs leading-relaxed text-amber-200/70">The selected HELP table already includes student loan withholding, so the separate student loan amount is not added again.</div>}
             <div className="grid gap-4">
               <Field label="Student loan repayment (HELP/HECS)" value={model.studentLoanRepayment} onChange={model.setStudentLoanRepayment} />
               <Field label="Salary sacrifice / extra super" value={model.salarySacrifice} onChange={model.setSalarySacrifice} />
               <Field label="Other payroll deductions" value={model.otherDeductions} onChange={model.setOtherDeductions} />
             </div>
           </div>
+          <Select
+            label="Employment tax situation"
+            value={model.taxSituation}
+            onChange={model.setTaxSituation}
+            options={model.taxSituationOptions}
+          />
+          {model.taxSituation === "allJobsClaim" && (
+            <div className="rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-xs leading-relaxed text-amber-200/70">
+              Claiming the tax-free threshold from every payer can result in too little tax being withheld.
+            </div>
+          )}
           <Select
             label="Financial year"
             value={model.taxYear}
@@ -39,7 +51,7 @@ export default function TaxCalculator({ model }) {
         </div>
 
         {/* Dark result panel */}
-        <div className="rounded-2xl overflow-hidden fade-up fade-up-1" style={{
+        <div className="rounded-2xl overflow-hidden fade-up fade-up-1 lg:col-start-2 lg:row-start-1 lg:h-full" style={{
           background: "linear-gradient(135deg, #0d1117 0%, #111827 100%)",
           border: "1px solid rgba(110,231,183,0.15)",
           boxShadow: "0 0 40px rgba(110,231,183,0.05)"
@@ -84,22 +96,11 @@ export default function TaxCalculator({ model }) {
         </div>
       </div>
 
-      {/* Right — info + annualised */}
-      <div className="flex flex-col gap-5">
+      {/* Lower summaries */}
+      <div className="flex flex-col gap-5 lg:contents">
       
-        {/* ATO note */}
-        <div className="rounded-2xl p-5 fade-up fade-up-3" style={{
-          background: "rgba(251,146,60,0.05)",
-          border: "1px solid rgba(251,146,60,0.15)"
-        }}>
-          <div className="text-xs font-semibold uppercase tracking-widest text-orange-400 mb-2">ATO Note</div>
-          <p className="text-sm text-orange-200/60 leading-relaxed">
-            Weekly tax table applies for the selected financial year and can be updated by changing the year profile data in the tax table config.
-          </p>
-        </div>
-
         {/* Annualised */}
-        <div className="glass rounded-2xl p-6 fade-up fade-up-4">
+        <div className="glass rounded-2xl p-6 fade-up fade-up-4 lg:col-start-2 lg:row-start-2 lg:h-full">
           <h2 className="text-xs font-semibold uppercase tracking-widest text-white-500 mb-4">Annualised Estimates</h2>
           <div className="grid grid-cols-3 gap-3">
             {[
@@ -119,7 +120,7 @@ export default function TaxCalculator({ model }) {
         </div>
 
         {/* Monthly breakdown */}
-        <div className="glass rounded-2xl p-6 fade-up fade-up-5">
+        <div className="glass rounded-2xl p-6 fade-up fade-up-5 lg:col-start-2 lg:row-start-3 lg:h-full">
           <h2 className="text-xs font-semibold uppercase tracking-widest text-white-500 mb-4">Per Period Breakdown</h2>
           <div className="flex flex-col gap-2">
             {[

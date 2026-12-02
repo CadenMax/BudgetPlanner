@@ -8,14 +8,14 @@ const colorConfig = {
   rose: { card: "card-rose", glow: "text-rose-400", badge: "bg-rose-400/10 text-rose-400 border border-rose-400/20" },
 };
 
-export function MetricCard({ label, value, hint, color = "green", icon, delay = "", compact = false }) {
+export function MetricCard({ label, value, hint, color = "green", icon, delay = "", compact = false, className = "" }) {
   const c = colorConfig[color] || colorConfig.green;
   const isNumber = typeof value === "number";
   const safeValue = isNumber ? Number(value.toFixed(2)) : value;
   const isZero = isNumber && Math.abs(safeValue) < 0.005;
   const negative = isNumber && safeValue < 0 && !isZero;
   return (
-    <div className={`glass ${c.card} rounded-2xl ${compact ? "p-4 gap-1" : "p-5 gap-2"} flex flex-col fade-up ${delay}`}>
+    <div className={`glass ${c.card} rounded-2xl ${compact ? "p-4 gap-1" : "p-5 gap-2"} flex flex-col fade-up ${delay} ${className}`}>
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold uppercase tracking-widest text-white/50">{label}</span>
         {icon && <span className="text-xl opacity-70">{icon}</span>}
@@ -87,9 +87,11 @@ export function Select({ label, value, onChange, options }) {
     <label className="flex flex-col gap-2">
       <span className="text-xs font-semibold uppercase tracking-widest text-white/50">{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="input-dark">
-        {options.map((opt) => (
-          <option key={opt} value={opt}>{opt}</option>
-        ))}
+        {options.map((opt) => {
+          const optionValue = typeof opt === "string" ? opt : opt.value;
+          const optionLabel = typeof opt === "string" ? opt : opt.label;
+          return <option key={optionValue} value={optionValue}>{optionLabel}</option>;
+        })}
       </select>
     </label>
   );

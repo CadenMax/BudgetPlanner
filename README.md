@@ -10,6 +10,8 @@ Built around the 50/30/20 rule, but flexible enough to handle real life.
 
 Budget Elite automatically calculates PAYG withholding using the official ATO weekly tax tables. No more manual guessing or spreadsheet headaches.
 
+The income screens include an **Employment tax situation** selector for claiming the tax-free threshold on one job, working an additional job, having no job claim the threshold, or reviewing the not-recommended case where every job claims it. The threshold should generally be claimed from only one payer. HELP tax tables include study-loan withholding automatically, so Budget Elite does not add the separate manual student-loan deduction a second time when a HELP table is selected.
+
 **Reference:** [ATO Weekly tax tables](https://www.ato.gov.au/tax-rates-and-codes/tax-table-weekly)
 
 ---
