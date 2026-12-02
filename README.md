@@ -31,7 +31,10 @@ Budget for money you receive but do not actually spend (for example, parental he
 Split your budget across multiple bank accounts. Know exactly which account gets how much. No more guesswork at transfer time.
 
 ### Non-Taxable Income
-Somestimes you may receive some money that isn't taxed, or already has taxed applied to it. In this scenario, you would want that number to be added to whatever your original income would be. You can also use this feature to directly add in your income from your payslip.
+Sometimes you may receive some money that isn't taxed, or already has tax applied to it. In this scenario, you would want that number to be added to whatever your original income would be. You can also use this feature to directly add in your income from your payslip.
+
+### Paycheck Deductions
+Enter deductions that are taken from each pay before it reaches your bank account. Budget Elite tracks HELP/HECS or other student loan repayments, salary sacrifice or extra super contributions, and other payroll deductions, then subtracts them from net pay before applying the 50/30/20 allocation. Other common deductions include union fees, insurance, child support, workplace loans, novated lease payments, and payroll giving. Compulsory employer superannuation is not a paycheck deduction unless it is salary sacrificed, so it should not be entered here.
 
 ### Backup & Restore
 Budget data is stored on the server per account. The JSON export/import tools remain available as an additional backup option.

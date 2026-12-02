@@ -50,6 +50,9 @@ export function useBudgetModel() {
   const [hoursWorked, setHoursWorkedRaw] = useState(0);
   const [hourlyRate, setHourlyRateRaw] = useState(0);
   const [nonTaxableIncome, setNonTaxableIncomeRaw] = useState(0);
+  const [studentLoanRepayment, setStudentLoanRepaymentRaw] = useState(0);
+  const [salarySacrifice, setSalarySacrificeRaw] = useState(0);
+  const [otherDeductions, setOtherDeductionsRaw] = useState(0);
   const [taxYear, setTaxYearRaw] = useState(defaultTaxYear);
   const [taxProfile, setTaxProfileRaw] = useState("Standard - tax-free threshold");
   const [leftoverDestination, setLeftoverDestinationRaw] = useState("None");
@@ -69,6 +72,9 @@ export function useBudgetModel() {
     setHoursWorkedRaw(0);
     setHourlyRateRaw(0);
     setNonTaxableIncomeRaw(0);
+    setStudentLoanRepaymentRaw(0);
+    setSalarySacrificeRaw(0);
+    setOtherDeductionsRaw(0);
     setTaxYearRaw(defaultTaxYear);
     setTaxProfileRaw("Standard - tax-free threshold");
     setLeftoverDestinationRaw("None");
@@ -92,6 +98,9 @@ export function useBudgetModel() {
   const setHoursWorked = persist(setHoursWorkedRaw);
   const setHourlyRate = persist(setHourlyRateRaw);
   const setNonTaxableIncome = persist(setNonTaxableIncomeRaw);
+  const setStudentLoanRepayment = persist(setStudentLoanRepaymentRaw);
+  const setSalarySacrifice = persist(setSalarySacrificeRaw);
+  const setOtherDeductions = persist(setOtherDeductionsRaw);
   const setExtraIncome = setNonTaxableIncome;
   const setTaxProfile = persist(setTaxProfileRaw);
   const setLeftoverDestination = persist(setLeftoverDestinationRaw);
@@ -114,6 +123,9 @@ export function useBudgetModel() {
     setHoursWorkedRaw(Number(budget.hoursWorked) || 0);
     setHourlyRateRaw(Number(budget.hourlyRate) || 0);
     setNonTaxableIncomeRaw(Number(budget.nonTaxableIncome ?? budget.extraIncome) || 0);
+    setStudentLoanRepaymentRaw(Number(budget.studentLoanRepayment) || 0);
+    setSalarySacrificeRaw(Number(budget.salarySacrifice) || 0);
+    setOtherDeductionsRaw(Number(budget.otherDeductions) || 0);
     setTaxYearRaw(taxTables[budget.taxYear] ? budget.taxYear : defaultTaxYear);
     setTaxProfileRaw(budget.taxProfile || "Standard - tax-free threshold");
     setLeftoverDestinationRaw(budget.leftoverDestination || "None");
@@ -216,13 +228,14 @@ export function useBudgetModel() {
     const timer = setTimeout(() => {
       apiRequest("/api/budget", { method: "PUT", body: JSON.stringify({ budget: {
         version: 1, hoursWorked, hourlyRate, nonTaxableIncome, extraIncome: nonTaxableIncome,
+        studentLoanRepayment, salarySacrifice, otherDeductions,
         taxYear, taxProfile: resolvedTaxProfile, leftoverDestination,
         freeloaderEnabled, sections, captures,
       } }) })
         .catch((error) => setAuthError(error.message));
     }, 300);
     return () => clearTimeout(timer);
-  }, [user, budgetReady, isReviewing, hoursWorked, hourlyRate, nonTaxableIncome, taxYear, resolvedTaxProfile, leftoverDestination, freeloaderEnabled, sections, captures]);
+  }, [user, budgetReady, isReviewing, hoursWorked, hourlyRate, nonTaxableIncome, studentLoanRepayment, salarySacrifice, otherDeductions, taxYear, resolvedTaxProfile, leftoverDestination, freeloaderEnabled, sections, captures]);
 
   const exportBudgetData = () => ({
     version: 1,
@@ -231,6 +244,9 @@ export function useBudgetModel() {
     hourlyRate,
     nonTaxableIncome,
     extraIncome: nonTaxableIncome,
+    studentLoanRepayment,
+    salarySacrifice,
+    otherDeductions,
     taxYear,
     taxProfile: resolvedTaxProfile,
     leftoverDestination: normalizedLeftoverDestination,
@@ -247,6 +263,10 @@ export function useBudgetModel() {
       hourlyRate,
       grossIncome,
       payg,
+      studentLoanRepayment,
+      salarySacrifice,
+      otherDeductions,
+      payrollDeductions,
       netPay,
       needsBudget,
       wantsBudget,
@@ -273,6 +293,9 @@ export function useBudgetModel() {
         hoursWorked,
         hourlyRate,
         nonTaxableIncome,
+        studentLoanRepayment,
+        salarySacrifice,
+        otherDeductions,
         taxYear,
         taxProfile,
         leftoverDestination,
@@ -321,6 +344,9 @@ export function useBudgetModel() {
       hoursWorked: Number(payload.hoursWorked ?? hoursWorked) || 0,
       hourlyRate: Number(payload.hourlyRate ?? hourlyRate) || 0,
       nonTaxableIncome: nextNonTaxableIncome,
+      studentLoanRepayment: Number(payload.studentLoanRepayment ?? studentLoanRepayment) || 0,
+      salarySacrifice: Number(payload.salarySacrifice ?? salarySacrifice) || 0,
+      otherDeductions: Number(payload.otherDeductions ?? otherDeductions) || 0,
       freeloaderEnabled: Boolean(payload.freeloaderEnabled ?? freeloaderEnabled),
       taxYear: nextTaxYear,
       taxProfile: nextProfile,
@@ -331,6 +357,9 @@ export function useBudgetModel() {
     setHoursWorkedRaw(nextValues.hoursWorked);
     setHourlyRateRaw(nextValues.hourlyRate);
     setNonTaxableIncomeRaw(nextValues.nonTaxableIncome);
+    setStudentLoanRepaymentRaw(nextValues.studentLoanRepayment);
+    setSalarySacrificeRaw(nextValues.salarySacrifice);
+    setOtherDeductionsRaw(nextValues.otherDeductions);
     setFreeloaderEnabledRaw(nextValues.freeloaderEnabled);
     setTaxYearRaw(nextValues.taxYear);
     setTaxProfileRaw(nextValues.taxProfile);
@@ -383,7 +412,11 @@ export function useBudgetModel() {
     () => lookupWithholding(taxableIncome, taxTables[taxYear]?.[resolvedTaxProfile] ?? taxTables[defaultTaxYear][resolvedTaxProfile] ?? []),
     [taxableIncome, taxYear, resolvedTaxProfile]
   );
-  const netPay = useMemo(() => taxableIncome - payg + nonTaxableIncome, [taxableIncome, payg, nonTaxableIncome]);
+  const payrollDeductions = useMemo(
+    () => studentLoanRepayment + salarySacrifice + otherDeductions,
+    [studentLoanRepayment, salarySacrifice, otherDeductions]
+  );
+  const netPay = useMemo(() => taxableIncome - payg - payrollDeductions + nonTaxableIncome, [taxableIncome, payg, payrollDeductions, nonTaxableIncome]);
 
   const needsBudget = netPay * 0.5;
   const wantsBudget = netPay * 0.3;
@@ -497,6 +530,9 @@ export function useBudgetModel() {
     hoursWorked, setHoursWorked,
     hourlyRate, setHourlyRate,
     nonTaxableIncome, setNonTaxableIncome,
+    studentLoanRepayment, setStudentLoanRepayment,
+    salarySacrifice, setSalarySacrifice,
+    otherDeductions, setOtherDeductions,
     extraIncome: nonTaxableIncome,
     setExtraIncome,
     taxYear, setTaxYear,
@@ -516,7 +552,7 @@ export function useBudgetModel() {
     deleteCapture,
     isReviewing,
     exitReview,
-    taxableIncome, grossIncome, payg, netPay,
+    taxableIncome, grossIncome, payg, payrollDeductions, netPay,
     budgetSections,
     needsBudget, wantsBudget, savingsBudget,
     needsRemaining, wantsRemaining, savingsRemaining,

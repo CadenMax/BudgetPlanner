@@ -18,6 +18,10 @@ function captureCsvRows(capture) {
     [dateLabel(capture.capturedAt), capture.id, "Income", "Hourly rate", capture.hourlyRate, "", "", "", ""],
     [dateLabel(capture.capturedAt), capture.id, "Income", "Gross income", capture.grossIncome, "", "", "", ""],
     [dateLabel(capture.capturedAt), capture.id, "Income", "PAYG withheld", capture.payg, "", "", "", ""],
+    [dateLabel(capture.capturedAt), capture.id, "Income", "Student loan repayment", capture.studentLoanRepayment, "", "", "", ""],
+    [dateLabel(capture.capturedAt), capture.id, "Income", "Salary sacrifice / extra super", capture.salarySacrifice, "", "", "", ""],
+    [dateLabel(capture.capturedAt), capture.id, "Income", "Other payroll deductions", capture.otherDeductions, "", "", "", ""],
+    [dateLabel(capture.capturedAt), capture.id, "Income", "Total other deductions", capture.payrollDeductions, "", "", "", ""],
     [dateLabel(capture.capturedAt), capture.id, "Income", "Net pay", capture.netPay, "", "", "", ""],
     [dateLabel(capture.capturedAt), capture.id, "Needs", "Budget", capture.needsBudget, "", "", "", ""],
     [dateLabel(capture.capturedAt), capture.id, "Needs", "Remaining", capture.needsRemaining, "", "", "", ""],
@@ -261,6 +265,7 @@ export default function History({ model, onOpenDashboard }) {
                 <div><div className="text-sm font-semibold text-white/80">{dateLabel(capture.capturedAt)}</div><div className="text-xs text-white/35">Saved budget snapshot</div></div>
                 <div><div className="text-[10px] uppercase tracking-widest text-white/30">Net pay</div><div className="mono text-sm text-emerald-300">{formatMoney(capture.netPay)}</div></div>
                 <div><div className="text-[10px] uppercase tracking-widest text-white/30">PAYG</div><div className="mono text-sm text-orange-300">{formatMoney(capture.payg)}</div></div>
+                <div><div className="text-[10px] uppercase tracking-widest text-white/30">Deductions</div><div className="mono text-sm text-rose-300">{formatMoney(capture.payrollDeductions)}</div></div>
                 <div><div className="text-[10px] uppercase tracking-widest text-white/30">Allocated</div><div className="mono text-sm text-indigo-300">{formatMoney(capture.totalAllocated)}</div></div>
                 <div className="text-left sm:text-right text-xs text-white/40">{capture.hoursWorked} hrs at {formatMoney(capture.hourlyRate)}/hr</div>
                 <button type="button" onClick={() => { if (model.restoreCapture(capture)) onOpenDashboard(); }} className="btn-glow flex items-center justify-center gap-2 rounded-lg border border-emerald-400/25 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300" title="Load this exact capture into the Dashboard"><Eye size={14} /> Re-view</button>

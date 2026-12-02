@@ -1,5 +1,5 @@
 import { taxYears } from "../data/taxTables";
-import { formatMoney, formatPct } from "../utils/format";
+import { formatMoney } from "../utils/format";
 import { Field, Select } from "../components/ui";
 
 export default function TaxCalculator({ model }) {
@@ -16,6 +16,14 @@ export default function TaxCalculator({ model }) {
           <Field label="Hours worked / period" value={model.hoursWorked} onChange={model.setHoursWorked} step="0.5" />
           <Field label="Hourly rate"  value={model.hourlyRate}  onChange={model.setHourlyRate} />
           <Field label="Non-taxable income" value={model.nonTaxableIncome} onChange={model.setNonTaxableIncome} />
+          <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+            <div className="mb-3 text-xs font-semibold uppercase tracking-widest text-white/50">Paycheck deductions</div>
+            <div className="grid gap-4">
+              <Field label="Student loan repayment (HELP/HECS)" value={model.studentLoanRepayment} onChange={model.setStudentLoanRepayment} />
+              <Field label="Salary sacrifice / extra super" value={model.salarySacrifice} onChange={model.setSalarySacrifice} />
+              <Field label="Other payroll deductions" value={model.otherDeductions} onChange={model.setOtherDeductions} />
+            </div>
+          </div>
           <Select
             label="Financial year"
             value={model.taxYear}
@@ -45,6 +53,10 @@ export default function TaxCalculator({ model }) {
               <div className="text-xs uppercase tracking-widest text-white-500 mb-1">PAYG Withheld</div>
               <div className="mono text-2xl font-bold text-orange-400">{formatMoney(model.payg)}</div>
               <div className="mono text-xs text-white-400/60 mt-0.5">{effectiveRate.toFixed(1)}% effective</div>
+            </div>
+            <div className="px-6 py-4 col-span-2 border-t border-white/5">
+              <div className="text-xs uppercase tracking-widest text-white-500 mb-1">Other deductions</div>
+              <div className="mono text-xl font-bold text-rose-400">{formatMoney(model.payrollDeductions)}</div>
             </div>
             <div className="px-6 py-4">
               <div className="text-xs uppercase tracking-widest text-white-500 mb-1">Net Pay</div>

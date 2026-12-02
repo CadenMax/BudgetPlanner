@@ -72,6 +72,15 @@ export default function Dashboard({ model, onOpenHistory }) {
           <Field label="Hours worked / period" value={model.hoursWorked} onChange={model.setHoursWorked} step="0.5" />
           <Field label="Hourly rate" value={model.hourlyRate} onChange={model.setHourlyRate} />
           <Field label="Non-taxable income" value={model.nonTaxableIncome} onChange={model.setNonTaxableIncome} />
+          <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+            <div className="mb-3 text-xs font-semibold uppercase tracking-widest text-white/50">Paycheck deductions</div>
+            <div className="mb-3 text-xs leading-relaxed text-white/40">Enter amounts taken from this pay before it reaches your bank account. These reduce your available net pay.</div>
+            <div className="grid gap-4">
+              <Field label="Student loan repayment (HELP/HECS)" value={model.studentLoanRepayment} onChange={model.setStudentLoanRepayment} />
+              <Field label="Salary sacrifice / extra super" value={model.salarySacrifice} onChange={model.setSalarySacrifice} />
+              <Field label="Other payroll deductions" value={model.otherDeductions} onChange={model.setOtherDeductions} />
+            </div>
+          </div>
           <button
             type="button"
             onClick={handleCapture}
@@ -153,8 +162,9 @@ export default function Dashboard({ model, onOpenHistory }) {
           <div className="grid grid-cols-2 gap-4">
             <MetricCard label="Gross income" value={model.grossIncome} hint="Hours × rate + non-taxable" color="indigo" delay="fade-up-1" />
             <MetricCard label="PAYG withheld" value={model.payg} hint={model.taxProfile} color="orange" delay="fade-up-2" />
+            <MetricCard label="Other deductions" value={model.payrollDeductions} hint="Student loan, salary sacrifice and other" color="rose" delay="fade-up-3" />
           </div>
-          <MetricCard label="Net pay" value={model.netPay} hint="Take-home after tax" color="green" delay="fade-up-3" />
+          <MetricCard label="Net pay" value={model.netPay} hint="Take-home after PAYG and deductions" color="green" delay="fade-up-4" />
 
           {/* 50/30/20 visual split */}
           <div className="glass rounded-2xl p-4 fade-up fade-up-4">
