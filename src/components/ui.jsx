@@ -8,14 +8,14 @@ const colorConfig = {
   rose: { card: "card-rose", glow: "text-rose-400", badge: "bg-rose-400/10 text-rose-400 border border-rose-400/20" },
 };
 
-export function MetricCard({ label, value, hint, color = "green", icon, delay = "" }) {
+export function MetricCard({ label, value, hint, color = "green", icon, delay = "", compact = false }) {
   const c = colorConfig[color] || colorConfig.green;
   const isNumber = typeof value === "number";
   const safeValue = isNumber ? Number(value.toFixed(2)) : value;
   const isZero = isNumber && Math.abs(safeValue) < 0.005;
   const negative = isNumber && safeValue < 0 && !isZero;
   return (
-    <div className={`glass ${c.card} rounded-2xl p-5 flex flex-col gap-2 fade-up ${delay}`}>
+    <div className={`glass ${c.card} rounded-2xl ${compact ? "p-4 gap-1" : "p-5 gap-2"} flex flex-col fade-up ${delay}`}>
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold uppercase tracking-widest text-white/50">{label}</span>
         {icon && <span className="text-xl opacity-70">{icon}</span>}
@@ -68,10 +68,10 @@ function NumericInput({ value, onChange, className = "", variant = "default" }) 
   );
 }
 
-export function Field({ label, value, onChange, type = "number", prefix }) {
+export function Field({ label, value, onChange, type = "number", prefix, labelClassName = "", gapClassName = "gap-2" }) {
   return (
-    <label className="flex flex-col gap-2">
-      <span className="text-xs font-semibold uppercase tracking-widest text-white/50">{label}</span>
+    <label className={`flex flex-col ${gapClassName}`}>
+      <span className={`text-xs font-semibold uppercase tracking-widest text-white/50 ${labelClassName}`}>{label}</span>
       <div className="relative">
         {prefix && (
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 text-sm mono">{prefix}</span>
