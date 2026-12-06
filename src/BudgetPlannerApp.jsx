@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useBudgetModel } from "./hooks/useBudgetModel";
 import Dashboard from "./pages/Dashboard";
 import TaxCalculator from "./pages/TaxCalculator";
@@ -16,6 +16,8 @@ import {
   UserRound,
   MailWarning,
   Send,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 const tabs = [
@@ -28,15 +30,40 @@ const tabs = [
 export default function BudgetPlannerApp() {
   const model = useBudgetModel();
   const [tab, setTab] = useState("dashboard");
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = window.localStorage.getItem("budgetelite-theme");
+    if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  });
   const visibleTabs = model.user?.isAdmin
     ? [...tabs, { key: "account", label: "Account", icon: <UserRound size={18} /> }, { key: "admin", label: "Admin", icon: <ShieldCheck size={18} /> }]
     : [...tabs, { key: "account", label: "Account", icon: <UserRound size={18} /> }];
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    window.localStorage.setItem("budgetelite-theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((current) => current === "dark" ? "light" : "dark");
+  const themeButton = (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      className="theme-toggle btn-glow rounded-lg border px-3 py-2 text-xs font-semibold"
+      aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+      title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+    >
+      {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+      <span>{theme === "dark" ? "Light" : "Dark"}</span>
+    </button>
+  );
 
   if (model.authLoading) {
     return <div className="app-bg flex min-h-screen items-center justify-center text-sm text-white/50">Loading your budget...</div>;
   }
 
-  if (!model.user) return <AuthScreen model={model} />;
+  if (!model.user) return <AuthScreen model={model} theme={theme} onToggleTheme={toggleTheme} />;
 
   return (
     <div className="app-bg min-h-screen">
@@ -45,7 +72,7 @@ export default function BudgetPlannerApp() {
         <div className="mx-auto max-w-7xl px-4 md:px-8 pt-8 pb-0">
 
           {!model.user.emailVerified && (
-            <div role="status" aria-live="polite" className="mb-6 flex flex-col gap-3 rounded-lg border border-amber-400/25 bg-amber-400/10 px-4 py-3 text-amber-100 sm:flex-row sm:items-center sm:justify-between">
+            <div role="status" aria-live="polite" className="email-verification-banner mb-6 flex flex-col gap-3 rounded-lg border border-amber-400/25 bg-amber-400/10 px-4 py-3 text-amber-100 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-start gap-3">
                 <MailWarning size={18} className="mt-0.5 shrink-0 text-amber-300" />
                 <div className="min-w-0">
@@ -88,6 +115,7 @@ export default function BudgetPlannerApp() {
               >
                 Sign out
               </button>
+              {themeButton}
             </div>
 
             {/* Live stats pills */}
@@ -97,7 +125,7 @@ export default function BudgetPlannerApp() {
                 { label: "PAYG",  value: model.payg,        color: "#fb923c" },
                 { label: "Net",   value: model.netPay,      color: "#6ee7b7" },
               ].map(({ label, value, color }) => (
-                <div key={label} className="glass-bright rounded-xl px-4 py-2.5 text-center min-w-[100px] btn-glow" style={{ borderColor: `${color}22` }}>
+                <div key={label} className="glass-bright rounded-xl px-4 py-2.5 text-center min-w-[100px]" style={{ borderColor: `${color}22` }}>
                   <div className="text-xs uppercase tracking-widest mb-1" style={{ color: `${color}99` }}>{label}</div>
                   <div className="mono text-sm font-bold" style={{ color }}>
                     {new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 }).format(value)}

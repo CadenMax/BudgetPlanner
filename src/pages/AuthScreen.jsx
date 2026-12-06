@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { Moon, Sun } from "lucide-react";
 
-export default function AuthScreen({ model }) {
+export default function AuthScreen({ model, theme, onToggleTheme }) {
   const [mode, setMode] = useState("login");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -20,9 +21,21 @@ export default function AuthScreen({ model }) {
   };
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md items-center px-4 py-10">
-      <div className="glass w-full rounded-2xl p-6">
-        <h1 className="mb-2 text-3xl font-extrabold tracking-tight text-emerald-300">Budget Elite</h1>
+    <main className="app-bg relative flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="glass relative w-full max-w-md rounded-2xl p-6">
+        <div className="auth-card-header mb-2 flex items-center justify-between gap-3">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-300">Budget Elite</h1>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="theme-toggle shrink-0 rounded-lg border px-3 py-2 text-xs font-semibold"
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          >
+            {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+            <span>{theme === "dark" ? "Light" : "Dark"}</span>
+          </button>
+        </div>
         <p className="mb-6 text-sm text-white/50">{mode === "login" ? "Sign in to access your budget." : "Create an account for your budget."}</p>
         <form className="flex flex-col gap-4" onSubmit={submit}>
           {mode === "register" && <label className="flex flex-col gap-2">

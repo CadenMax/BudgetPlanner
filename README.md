@@ -32,6 +32,9 @@ Budget for money you receive but do not actually spend (for example, parental he
 ### Account Tracking
 Split your budget across multiple bank accounts. Know exactly which account gets how much. No more guesswork at transfer time.
 
+### Light and dark themes
+Use the Light or Dark button in the header or login screen to switch the app appearance. The preference is stored locally and follows the system color scheme on first use.
+
 ### Non-Taxable Income
 Sometimes you may receive some money that isn't taxed, or already has tax applied to it. In this scenario, you would want that number to be added to whatever your original income would be. You can also use this feature to directly add in your income from your payslip.
 

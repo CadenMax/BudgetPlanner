@@ -51,7 +51,7 @@ export default function TaxCalculator({ model }) {
         </div>
 
         {/* Dark result panel */}
-        <div className="rounded-2xl overflow-hidden fade-up fade-up-1 lg:col-start-2 lg:row-start-1 lg:h-full" style={{
+        <div className="tax-result-panel rounded-2xl overflow-hidden fade-up fade-up-1 lg:col-start-2 lg:row-start-1 lg:h-full" style={{
           background: "linear-gradient(135deg, #0d1117 0%, #111827 100%)",
           border: "1px solid rgba(110,231,183,0.15)",
           boxShadow: "0 0 40px rgba(110,231,183,0.05)"
