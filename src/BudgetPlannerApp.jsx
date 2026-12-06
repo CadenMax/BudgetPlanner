@@ -97,21 +97,17 @@ export default function BudgetPlannerApp() {
           {/* Top row */}
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 mb-8">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="brand-wordmark text-3xl md:text-4xl font-extrabold leading-tight pb-1" style={{
-                background: "linear-gradient(135deg, #f0f0f8 0%, #6ee7b7 50%, #818cf8 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}>
+              <h1 className="brand-wordmark text-3xl md:text-4xl font-extrabold leading-tight pb-1">
                 Budget Elite
               </h1>
-              <div className="glass-bright flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-emerald-300/80">
+              <div className="header-user-pill glass-bright flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-emerald-300/80">
                 <UserRound size={14} />
                 <span className="max-w-[180px] truncate">{model.user.username}</span>
               </div>
               <button
                 type="button"
                 onClick={model.logout}
-                className="btn-glow rounded-lg border border-rose-400/20 bg-rose-400/5 px-3 py-2 text-xs font-semibold text-rose-300/80 hover:border-rose-400/40 hover:text-rose-200"
+                className="sign-out-button btn-glow rounded-lg border border-rose-400/20 bg-rose-400/5 px-3 py-2 text-xs font-semibold text-rose-300/80 hover:border-rose-400/40 hover:text-rose-200"
               >
                 Sign out
               </button>

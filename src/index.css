@@ -51,6 +51,15 @@ body {
 .brand-wordmark {
   font-family: 'Nunito Sans', sans-serif;
   letter-spacing: 0.005em;
+  color: #f0f0f8;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+:root[data-theme="light"] .brand-wordmark {
+  color: #172033;
+  background: none;
+  -webkit-text-fill-color: currentColor;
 }
 
 /* Animated gradient background */
@@ -402,6 +411,41 @@ select.input-dark option {
   color: var(--text);
   border-color: var(--border-bright);
   background: var(--surface-tint);
+}
+
+:root[data-theme="light"] .theme-toggle {
+  color: #334155;
+  border-color: rgba(51,65,85,0.16);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.06);
+}
+
+:root[data-theme="light"] .theme-toggle:hover {
+  color: #047857;
+  border-color: rgba(4,120,87,0.28);
+  background: #f8fffc;
+  box-shadow: 0 4px 12px rgba(15,23,42,0.08);
+}
+
+:root[data-theme="light"] .header-user-pill {
+  color: #047857;
+  border-color: rgba(4,120,87,0.16);
+  background: rgba(255,255,255,0.92);
+  box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+}
+
+:root[data-theme="light"] .sign-out-button {
+  color: #b91c1c;
+  border-color: rgba(185,28,28,0.20);
+  background: rgba(255,245,245,0.95);
+  box-shadow: 0 2px 8px rgba(185,28,28,0.05);
+}
+
+:root[data-theme="light"] .sign-out-button:hover {
+  color: #991b1b;
+  border-color: rgba(185,28,28,0.32);
+  background: #fff1f2;
+  box-shadow: 0 4px 12px rgba(185,28,28,0.08);
 }
 
 @media (max-width: 480px) {
